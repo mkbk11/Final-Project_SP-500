@@ -9,8 +9,10 @@
 - The latest saved Notebook 04 classification run and Notebook 05 regression run
   agree with the corresponding Web comparison tables on every common numeric
   column, with maximum absolute difference zero.
-- `--sync-snapshot` rebuilt the manifest from committed assets at `f5af3fa`;
-  `--verify` passed all 56. A modified metric value still changes the digest.
+- `--sync-snapshot` rebuilt the manifest from committed assets at local `f5af3fa`;
+  GitHub's equivalent source tree is `cb68003`. The published manifest points
+  to that accessible remote commit. `--verify` passed all 56. A modified metric
+  value still changes the digest.
 - Streamlit AppTest rendered the entrypoint, all three pages and all nine
   research chapters with no app errors. The local environment blocked loopback
   socket access (WinError 10013), so an HTTP/browser smoke test was unavailable.

@@ -49,7 +49,7 @@ fixtures inside `tests/`; they are never loaded by the website.
 ## Frozen data sources
 
 The web analysis targets repository commit
-`f5af3fa1a0e1099733daeb1dcc0c31e3f9822d5d`. Saved experimental results date from
+`cb680037883157e8ad4edea7b5823f0a2205074f`. Saved experimental results date from
 2026-11-23 and 2026-11-24. `data/manifest.json` inside `web/` records the source
 paths and SHA256 fingerprints. The app validates the snapshot at startup and stops
 on an altered or missing mandatory asset. Text CSV/JSON assets are hashed with LF
