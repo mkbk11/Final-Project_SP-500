@@ -1,5 +1,8 @@
 # SP500 Lab
 
+The website interface is in Simplified Chinese. Internal dataset keys, saved
+experiment CSV files, and downloaded CSVs retain their original field names.
+
 Financial AI & Quantitative Trading Laboratory — an English, three-page Streamlit
 application built around the project's existing research. No database, paid API,
 live trading connection, model training, or network data download is needed.
