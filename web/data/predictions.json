@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "models": {},
+  "states": null,
+  "note": "No per-date model artifacts were committed in source f5af3fa. Use scripts/export_web_assets.py to register original saved results. Never generate substitute predictions."
+}
