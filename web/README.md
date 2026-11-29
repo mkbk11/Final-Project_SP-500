@@ -194,8 +194,8 @@ delivery verification record.
 
 Use Streamlit Community Cloud with entrypoint `web/app.py` and Python 3.12.
 The app's dependencies are in the entrypoint directory (`web/requirements.txt`).
-For the same theme when starting from the repository root, copy the supplied
-`web/.streamlit/config.toml` to `.streamlit/config.toml` in the deployment checkout.
+The repository-root `.streamlit/config.toml` supplies the same theme on Community
+Cloud; `web/.streamlit/config.toml` supplies it when starting inside `web/`.
 Include the frozen data/output assets and any registered original prediction files;
 files ignored by the research repository will not appear on the server automatically.
 
