@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import streamlit as st
+from utils.zh import st
 
 from utils import data_loader as dl
 from utils.metrics import classification_metrics
@@ -43,7 +43,7 @@ def leakage():
         t = boundaries[border]
         chrono, _ = dl.split_assignments()
         nearby = chrono.loc[(chrono.trade_date >= t - pd.Timedelta(days=7)) & (chrono.trade_date <= t + pd.Timedelta(days=7)), ["signal_date", "trade_date", "settle_date", "split"]]
-        st.markdown(f"The next partition's **first entry date is {t:%Y-%m-%d}**. Previous-partition labels must settle strictly before that date. A label settling on the boundary is removed.")
+        st.markdown(f"下一数据集的**首个入场日期为 {t:%Y-%m-%d}**。上一数据集的标签必须在此日期之前结算；恰好在边界日结算的样本会被删除。")
         data_table(nearby)
     section("Two different experiments")
     experiment = st.radio("Saved evidence", ["Intentional future-feature leakage", "Random vs. chronological split"], horizontal=True)
@@ -64,7 +64,7 @@ def leakage():
         style(fig, 350, "ROC-AUC ↑" if metric == "roc_auc" else "RMSE (bps) ↓")
         fig.update_xaxes(title="Split seed", tickvals=list(range(42, 52)))
         chart(fig, "random_comparison")
-        st.caption(f"Random split mean ± sample SD: {random[metric].mean():.4f} ± {random[metric].std(ddof=1):.4f}. This is not a confidence interval; the test dates and return distribution change across splits.")
+        st.caption(f"随机划分均值 ± 样本标准差：{random[metric].mean():.4f} ± {random[metric].std(ddof=1):.4f}。这不是置信区间；每次划分的测试日期和收益率分布都会改变。")
     with st.expander("Saved experiment table and timing audit"):
         data_table(q[["plan_name", "feature_mode", "n_test", metric]])
         audit = dl.table("split_audit")
@@ -92,8 +92,8 @@ def ablation():
     st.dataframe(f[["Model", "n_test", "roc_auc", "ap", "accuracy", "balanced_accuracy", "f1", "threshold"]].style.format({k: "{:.4f}" for k in ["roc_auc", "ap", "accuracy", "balanced_accuracy", "f1", "threshold"]}), hide_index=True, width="stretch")
     with st.expander("Which features were actually tested?", expanded=True):
         a, b = st.columns(2)
-        a.markdown("**Arm A · price history**\n\n" + "\n".join(f"- `{x}`" for x in dl.ORIGINAL))
-        b.markdown("**Arm B · additional cross-market inputs**\n\n" + "\n".join(f"- `{x}`" for x in dl.MARKET))
+        a.markdown("**A 组 · 历史价格特征**\n\n" + "\n".join(f"- `{x}`" for x in dl.ORIGINAL))
+        b.markdown("**B 组 · 额外的跨市场特征**\n\n" + "\n".join(f"- `{x}`" for x in dl.MARKET))
         st.caption("The 14 EDA features are a separate analysis set. No saved results exist for arbitrary feature subsets. The 2009 start also reflects an explicit date filter in code and complete-case alignment, not only external data coverage.")
     st.caption("External features use assumed availability delays: one calendar day, or seven days for early Treasury observations, with at most seven-day forward filling. These are modeling assumptions, not verified release timestamps.")
 
@@ -152,7 +152,7 @@ def regimes():
     q[metric] = pd.to_numeric(q[metric], errors="coerce")
     n = int(q.n.iloc[0]) if len(q) else 0
     if n < 20:
-        insight("Too few observations for a stable comparison", f"This state has {n} samples in the selected cohort. Notebook 09 suppresses metrics below 20 observations; those values remain N/A here.")
+        insight("Too few observations for a stable comparison", f"所选样本组中该状态只有 {n} 条记录。Notebook 09 对少于 20 条样本的指标不予报告，因此这里仍显示“不适用”。")
     if q[metric].notna().any():
         chart(bar(q.dropna(subset=[metric]), "model", metric), "state_prediction")
     cols = ["model", "n", "class_0", "class_1", "roc_auc", "ap", "accuracy", "balanced_accuracy", "f1", "note"] if task == "classification" else ["model", "n", "mae_bp", "rmse_bp", "r2", "direction_accuracy", "note"]

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="250" height="56" viewBox="0 0 250 56">
   <rect x="1" y="3" width="48" height="48" rx="11" fill="#132D50"/>
   <text x="25" y="34" text-anchor="middle" fill="white" font-family="Arial,sans-serif" font-size="20" font-weight="700">SP</text>
-  <text x="63" y="25" fill="#132D50" font-family="Arial,sans-serif" font-size="22" font-weight="700">SP500 Lab</text>
-  <text x="64" y="43" fill="#74869B" font-family="Arial,sans-serif" font-size="9" letter-spacing="1">FINANCIAL AI LABORATORY</text>
+  <text x="63" y="25" fill="#132D50" font-family="Microsoft YaHei,Arial,sans-serif" font-size="19" font-weight="700">标普 500 实验室</text>
+  <text x="64" y="43" fill="#74869B" font-family="Microsoft YaHei,Arial,sans-serif" font-size="11">金融数据与交易分析</text>
 </svg>

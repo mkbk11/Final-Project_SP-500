@@ -4,7 +4,7 @@ from html import escape
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-import streamlit as st
+from utils.zh import st, zh
 
 NAVY, BLUE, TEAL, RED = "#132D50", "#3569B7", "#16836D", "#C65359"
 PALETTE = [NAVY, BLUE, TEAL, "#8772AF", "#D59A38", "#6C899B"]
@@ -30,18 +30,18 @@ def chart(fig, key=None):
 
 
 def header(kicker, title, description):
-    st.markdown(f'<div class="eyebrow">{escape(kicker)}</div><h1>{escape(title)}</h1>'
-                f'<p class="page-intro">{escape(description)}</p>', unsafe_allow_html=True)
+    st.markdown(f'<div class="eyebrow">{escape(zh(kicker))}</div><h1>{escape(zh(title))}</h1>'
+                f'<p class="page-intro">{escape(zh(description))}</p>', unsafe_allow_html=True)
 
 
 def section(title, description=None):
-    st.markdown(f'<h3 class="section-title">{escape(title)}</h3>', unsafe_allow_html=True)
+    st.markdown(f'<h3 class="section-title">{escape(zh(title))}</h3>', unsafe_allow_html=True)
     if description:
         st.caption(description)
 
 
 def insight(title, body):
-    st.markdown(f'<div class="insight"><strong>{escape(title)}</strong><p>{escape(body)}</p></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="insight"><strong>{escape(zh(title))}</strong><p>{escape(zh(body))}</p></div>', unsafe_allow_html=True)
 
 
 def kpis(items):
@@ -50,15 +50,15 @@ def kpis(items):
     for item in items:
         label, value, note = item[:3]
         tone = item[3] if len(item) > 3 else "neutral"
-        cards.append(f'<div class="kpi"><div class="kpi-label">{escape(label)}</div>'
+        cards.append(f'<div class="kpi"><div class="kpi-label">{escape(zh(label))}</div>'
                      f'<div class="kpi-value {tone}">{escape(str(value))}</div>'
-                     f'<div class="kpi-note">{escape(note)}</div></div>')
+                     f'<div class="kpi-note">{escape(zh(note))}</div></div>')
     st.markdown('<div class="kpi-grid">' + ''.join(cards) + '</div>', unsafe_allow_html=True)
 
 
 def fmt(value, kind="number"):
     if value is None or not np.isfinite(value):
-        return "N/A"
+        return "不适用"
     if kind == "pct": return f"{value:.2%}"
     if kind == "money": return f"${value:,.2f}"
     if kind == "integer": return f"{value:,.0f}"

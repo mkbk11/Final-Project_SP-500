@@ -2,7 +2,7 @@
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
-import streamlit as st
+from utils.zh import st
 
 from utils import data_loader as dl
 from utils.backtesting import backtest, select_window
@@ -83,7 +83,7 @@ def render_interactive():
     if request != applied:
         st.info("Settings changed. The results below still use the last completed run; click Run Backtest to apply changes.")
     first = next(iter(results.values()))["history"]
-    st.caption(f"APPLIED RUN  ·  {first.trade_date.iloc[0]:%d %b %Y} → {first.settle_date.iloc[-1]:%d %b %Y}  ·  {len(first):,} holding intervals  ·  {applied['fee']:g} bps per side  ·  all strategies start in cash")
+    st.caption(f"APPLIED RUN  ·  {first.trade_date.iloc[0]:%Y-%m-%d} → {first.settle_date.iloc[-1]:%Y-%m-%d}  ·  {len(first):,} holding intervals  ·  {applied['fee']:g} bps per side  ·  all strategies start in cash")
     focus = st.selectbox("Inspect strategy", list(results), key="inspect_strategy")
     result = results[focus]
     m = result["metrics"]

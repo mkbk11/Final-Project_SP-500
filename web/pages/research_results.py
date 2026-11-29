@@ -4,7 +4,7 @@ import json
 import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
-import streamlit as st
+from utils.zh import st, zh
 
 from utils import data_loader as dl
 from utils.visualization import NAVY, PALETTE, bar, chart, data_table, download, header, heatmap, insight, kpis, section, style
@@ -79,7 +79,7 @@ def engineering():
     feature = st.selectbox("Explore a feature", chosen.Feature.tolist())
     years = st.slider("Historical display years", 1996, 2026, (2018, 2026))
     bars = dl.prices()
-    f = dl.features(bars) if group != "Cross-market" else dl.market_features(bars.index, dl.COMMIT)
+    f = dl.features(bars) if group != "Cross-market" else dl.market_features(bars.index, dl.manifest()["source_commit"])
     q = f.loc[(f.index.year >= years[0]) & (f.index.year <= years[1])]
     fig = go.Figure(go.Scatter(x=q.index, y=q[feature], name=feature, line=dict(width=1.4, color=PALETTE[1])))
     chart(style(fig, 340, chosen.set_index("Feature").loc[feature, "Unit"]), "feature_history")
@@ -250,6 +250,6 @@ selected = st.selectbox("Research chapter", STAGES, key="research_chapter")
 renderers = [preprocessing, engineering, eda, classification, regression, comparison, validation, trading, regimes]
 renderers[STAGES.index(selected)]()
 with st.expander("Research map & reproducibility notes"):
-    st.markdown(" → ".join(x.split(" · ")[1] for x in STAGES))
+    st.markdown(" → ".join(zh(x).split(" · ")[1] for x in STAGES))
     st.markdown("The website reads frozen saved experiments. Deterministic charts, labels, and split assignments may be reconstructed from the original market data; models are never retrained. Exact source paths and SHA256 fingerprints are recorded in web/data/manifest.json.")
     st.caption("The notebooks, code, and saved outputs can reflect different execution dates. The website fixes its sources explicitly instead of selecting the newest result directory automatically.")
