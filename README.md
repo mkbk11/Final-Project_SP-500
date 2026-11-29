@@ -1,58 +1,65 @@
 # S&P 500 数据科学课程项目
 
-本项目使用 1996-11-13 至 2026-11-12 的标普 500 日线数据，完成数据清洗、特征构造、探索分析、分类与回归、数据泄漏检查，并扩展到模拟交易和市场状态分析。课程展示以根目录的 **01–09 Notebook** 为主。每份 Notebook 在文件内定义所需的辅助函数，不依赖 `python/` 下的脚本；不同阶段之间会读取先前保存的数据和预测结果。
+本项目使用 1996-11-13 至 2026-11-12 的标普 500 日线数据，依次完成清洗、特征构造、探索分析、预测、可信性验证、模拟交易和市场状态分析。主目录的 **9 个 Notebook** 用于阅读与展示；`run_sp500.py` 和 `python/` 中的脚本用于集体复现。
 
 ## 研究任务
 
-在交易日 `t` 收盘后生成信号，仅使用当时已知的数据；`t+1` 开盘入场，`t+2` 开盘退出。
+在交易日 `t` 收盘后，仅使用当时已知的信息预测 `t+1` 开盘入场、`t+2` 开盘退出的收益：
 
-- **回归**：预测 `Open[t+2] / Open[t+1] - 1`。
-- **分类**：上述收益率严格大于 `0.002`（0.20%）时标为 1，否则为 0。
-- **评估**：按时间先后划分训练、验证和测试集；模型与阈值在训练、验证阶段选择，最后在测试集上报告结果。分界处移除持有期跨越边界的样本。
+- 回归：`Open[t+2] / Open[t+1] - 1`。
+- 分类：该收益**严格大于 0.002**（0.2%）为 1，否则为 0。
+- 训练、验证、测试按时间顺序划分；剔除标签跨越分界的样本。分类 A/B 比较使用相同样本日期，A 为 6 项价格特征，B 额外加入 5 项跨市场特征。
 
-分类 A/B 比较 **同一批样本上的特征**：A 使用 6 项原始价量特征，B 在此基础上加入 5 项跨市场特征（VIX、美债收益率、DXY、WTI），共 11 项。由于外部数据的覆盖范围，分类实验从 2009 年开始。回归比较 XGBoost 与岭回归，两组使用相同样本和 6 项原始特征。02 阶段另构造 14 项价量特征用于数据分析，它们并非分类 B 的输入。
+## 环境与一键复现
 
-## 文件与执行顺序
-
-| 文件 | 内容 | 运行前提 |
-| --- | --- | --- |
-| [01_data_preprocessing.ipynb](01_data_preprocessing.ipynb) | 读取原始 JSON，检查交易日和异常值，清洗并按时间划分数据 | `data/raw/` |
-| [02_feature_engineering.ipynb](02_feature_engineering.ipynb) | 构造特征、标签和跨市场输入，检查日期对齐与边界 | 01、`data/market/` |
-| [03_feature_analysis.ipynb](03_feature_analysis.ipynb) | 缺失值、分布、相关性及年度统计图表 | 01–02 |
-| [04_classification_training.ipynb](04_classification_training.ipynb) | 6 项与 11 项特征的 XGBoost 分类对比 | 02 |
-| [05_regression_training.ipynb](05_regression_training.ipynb) | XGBoost、岭回归与扩展的 MLP 预测 | 02 |
-| [06_compare_results.ipynb](06_compare_results.ipynb) | 汇总分类、回归及 MLP 结果 | 04–05 |
-| [07_validation_experiments.ipynb](07_validation_experiments.ipynb) | 时间划分与数据泄漏对照实验 | 01；可单独运行 |
-| [08_trading_evaluation.ipynb](08_trading_evaluation.ipynb) | 已保存预测的模拟交易、成本敏感性和 Double DQN | 04–05 的预测及 MLP |
-| [09_market_regime_analysis.ipynb](09_market_regime_analysis.ipynb) | 按市场状态分析预测和交易表现 | 04–05、08 |
-
-建议按 **01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09** 展示与运行。07 在 01 之后即可独立执行。Notebook 中的结果和图表是保存的实验快照；重新运行可能产生新的输出目录，不能把历史快照当成当前运行结果。
-
-## 环境与运行
-
-使用 Python 3.12，在 SP500 根目录执行：
+总入口要求 **Python 3.12**。在 SP500 主目录打开 PowerShell：
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe run_sp500.py --plan
+.\.venv\Scripts\python.exe run_sp500.py
 ```
 
-在 VS Code 或 Jupyter 中选择该 `.venv` 的 Python 内核，按上表顺序运行 Notebook。首次运行会重建 `data/processed/`、`data/features/` 等中间文件；模型训练和 07–09 阶段会花费更长时间。
+`requirements.txt` 固定了项目脚本使用的依赖版本，也包含打开 Notebook 所需的 `ipykernel`。使用 VS Code 或 Jupyter 打开 Notebook 时，选择刚创建的 `.venv` 作为内核。项目中的 Double DQN 使用 PyTorch；代码按 CPU 运行，无须 GPU。完整执行含多组模型训练，08 阶段可能耗时较长。
 
-另有合并后的独立 Python 入口，可按顺序执行相应阶段：
+总入口从 `data/raw/sp500_daily_1996-11-13_to_2026-11-12_raw.json` 开始，按 01–09 顺序运行，并在 05 后训练补充的 MLP。默认还会执行四个论文指标对照脚本。出现错误时入口立即停止；已经生成的数据和带时间戳的输出保留在 `data/` 与 `output/`。
+
+## 流程与文件
+
+| 阶段 | Notebook 与 `python/` 下同名 `.py` | 主要内容 |
+| --- | --- | --- |
+| 01 `data_preprocessing` | `01_data_preprocessing` | 原始 JSON、交易日检查、清洗和时间分区 |
+| 02 `feature_engineering` | `02_feature_engineering` | 价格与跨市场特征、标签、模型输入 |
+| 03 `feature_analysis` | `03_feature_analysis` | EDA、相关性、收益尾部与自相关 |
+| 04 `classification_training` | `04_classification_training` | XGBoost 分类 A/B 对比 |
+| 05 `regression_training` | `05_regression_training` | XGBoost 回归与 Ridge 对比 |
+| 补充 MLP | `python/mlp_extension.py` | 验证集选型，生成 08、09 所需的 MLP 预测 |
+| 06 `compare_results` | `06_compare_results` | 分类与回归结果汇总 |
+| 07 `validation_experiments` | `07_validation_experiments` | 时间划分与数据泄露验证 |
+| 08 `trading_evaluation` | `08_trading_evaluation` | 交易成本、策略指标、Double DQN |
+| 09 `market_regime_analysis` | `09_market_regime_analysis` | 市场状态与分状态表现 |
+
+当前 9 个 Notebook **没有 MLP 训练单元**，但 08、09 要读取 MLP 预测。因此总入口在 05 后执行 `python/mlp_extension.py`，沿用项目旧版 Python 流程的设置，在训练集拟合标准化器，用验证集选择模型。`python/literature_04.py`、`literature_05.py`、`literature_08.py`、`literature_09.py` 对应 Notebook 中的论文对照单元；对照表使用论文中记录的指标，不会重新训练外部论文模型。
+
+## 分阶段运行
 
 ```powershell
-.\.venv\Scripts\python.exe python\run_pipeline.py
-.\.venv\Scripts\python.exe python\run_pipeline.py --include-validation --include-fusion
+.\.venv\Scripts\python.exe run_sp500.py --stages 01 02 03
+.\.venv\Scripts\python.exe run_sp500.py --skip-literature
+.\.venv\Scripts\python.exe run_sp500.py --stages 08 09 --skip-literature
 ```
 
-默认运行 01–06；`--include-validation` 增加 07；`--include-fusion` 启用扩展部分并运行 08–09；`--include-literature` 生成文献对照表，需与 `--include-fusion` 同时使用。脚本位于 `python/prepare.py`（01–03）、`python/models.py`（04–07）、`python/analysis.py`（08–09），公共工具在 `python/experiment_utils.py`。脚本与 Notebook 是两套入口，课堂展示建议打开 Notebook。
+`--stages` 按编号顺序运行所选阶段，要求未选择的前置阶段已经产生数据。只运行 08、09 会读取当前的 `output/fusion/mlp_latest.json` 和最近完成的分类结果；如需**同一轮完整复现**，使用不带参数的默认命令。`--skip-literature` 只跳过论文对照表，不跳过训练、交易或市场状态分析。
 
-## 数据、结果与仓库范围
+## Notebook 与脚本同步
 
-- `data/raw/` 保存标普 500 原始 JSON；`data/market/` 保存跨市场输入。中间数据、划分结果和逐样本预测由运行过程生成。
-- `output/` 保存图表、指标与实验记录。仓库保留用于展示的精选 CSV 和图表；重复运行目录、模型权重、虚拟环境等由 [.gitignore](.gitignore) 排除。
-- [RESULTS.md](RESULTS.md) 汇总分类与回归实验；[FUSION_RESULTS.md](FUSION_RESULTS.md) 说明 MLP、交易和状态分析的历史结果及限制；[code_explanation.md](code_explanation.md) 记录部分课堂可能问到的代码细节。
-- `report_drafts/` 为双语报告草稿和生成脚本。结果属于指定历史测试区间，不能据此推断未来交易收益。
+`python/` 中的编号脚本保留对应 Notebook 的代码单元顺序与说明，生成时不会复制 Notebook 已保存的输出或图片附件。修改 Notebook 后，先刷新脚本；总入口也会在运行前检查两者是否一致：
 
-课程展示可重点讲数据预处理、按时间划分与防止未来信息泄漏、同样本条件下的模型比较，以及预测指标与交易结果之间的差别。
+```powershell
+.\.venv\Scripts\python.exe python\sync_notebooks.py
+.\.venv\Scripts\python.exe python\sync_notebooks.py --check
+```
+
+`data/raw/`、`data/market/` 保存原始和跨市场输入；`data/processed/`、`data/features/`、`data/model_splits/` 和 `output/` 保存运行产物。查看结果时以本轮新建的时间戳目录为准，避免混用旧实验。
