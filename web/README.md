@@ -1,41 +1,33 @@
-# SP500 Lab
+# S&P 500 研究网页
 
-The website interface is in Simplified Chinese. Internal dataset keys, saved
-experiment CSV files, and downloaded CSVs retain their original field names.
+[线上演示](https://sp500-research-lab.streamlit.app/) · [返回项目首页](../README.md)
 
-Financial AI & Quantitative Trading Laboratory — a Chinese-language, three-page Streamlit
-application built around the project's existing research. No database, paid API,
-live trading connection, model training, or network data download is needed.
+网页读取仓库中的数据和实验结果，无需先训练模型。保留仓库目录结构，研究成果页还会读取 experiments/ablation 下的补充实验。以下命令在仓库根目录运行。
 
-## Quick start
+## Windows PowerShell
 
-Use **Python 3.12** (the tested version). Run from the project root:
+~~~powershell
+py -3.12 -m venv .venv-web
+./.venv-web/Scripts/python.exe -m pip install -r web/requirements.txt
+./.venv-web/Scripts/python.exe web/scripts/export_web_assets.py --verify
+./.venv-web/Scripts/python.exe -m streamlit run web/app.py
+~~~
 
-```bash
+## macOS 或 Linux
+
+~~~bash
 python3.12 -m venv .venv-web
 source .venv-web/bin/activate
 python -m pip install -r web/requirements.txt
-cd web
-python -m streamlit run app.py
-```
+python web/scripts/export_web_assets.py --verify
+python -m streamlit run web/app.py
+~~~
 
-Windows PowerShell:
+打开 [localhost:8501](http://localhost:8501)。研究成果页按 01–09 展示分析，可信 AI 页对比不同划分方法，量化交易页展示历史策略表现及买入持有回测。
 
-```powershell
-py -3.12 -m venv .venv-web
-.\.venv-web\Scripts\python.exe -m pip install -r web\requirements.txt
-cd web
-..\.venv-web\Scripts\python.exe -m streamlit run app.py
-```
+部分自定义模型回测和阈值控件需要导入原始逐日预测或持仓。
 
-Open `http://localhost:8501`. Starting inside `web/` loads the light theme in
-`.streamlit/config.toml`. The included `start.sh` / `start.bat` are shortcuts for
-an already activated environment. The app can also run from the root with
-`python -m streamlit run web/app.py`; paths do not depend on the working directory.
-
-Install **web/requirements.txt**, not the root research environment. Do not run
-`run_sp500.py` to start the website: that is a research reproduction/training entrypoint.
-Keep `web/`, `data/` and `output/` in the same project root after extracting the ZIP.
+已激活网页环境时，也可以使用 `web/start.bat` 或 `web/start.sh` 启动。下文说明可选数据的导入、测试和部署方法。
 
 ## What's available in this bundle
 
@@ -171,7 +163,7 @@ Changing fees only reprices the frozen policy; it does not make the policy adapt
 features and split assignments. `backtesting.py` and `metrics.py` contain pure
 calculations. `visualization.py` provides common Plotly/KPI components.
 
-Research scripts contain top-level execution and training. The website deliberately
+Research notebooks contain model training. The website deliberately
 does not import them, call their runner, fit any model, or overwrite their results.
 It does not need the training manifest produced by stage 02.
 Data and pure calculations use Streamlit caches keyed by inputs and file versions.
@@ -187,8 +179,7 @@ Tests cover saved Buy & Hold metric parity, fees/holding/gaps/liquidation, initi
 drawdown, win-rate semantics, capital scaling, date and unit validation, strict
 labels, threshold metric invariance, exact split counts/random audit reproduction,
 historical-only features, page rendering and form submission. Browser QA covers
-navigation, Plotly rendering and responsive layout. See `VALIDATION.md` for the
-delivery verification record.
+navigation, Plotly rendering and responsive layout.
 
 ## Deployment
 
@@ -196,7 +187,7 @@ Use Streamlit Community Cloud with entrypoint `web/app.py` and Python 3.12.
 The app's dependencies are in the entrypoint directory (`web/requirements.txt`).
 The repository-root `.streamlit/config.toml` supplies the same theme on Community
 Cloud; `web/.streamlit/config.toml` supplies it when starting inside `web/`.
-Include the frozen data/output assets and any registered original prediction files;
+Include the frozen data/output assets, experiments/ablation and any registered original prediction files;
 files ignored by the research repository will not appear on the server automatically.
 
 Alternatively run on a private Linux host:

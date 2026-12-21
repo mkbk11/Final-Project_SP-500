@@ -7,7 +7,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def sync(check=True):
-    sources = {"experiment-io": (ROOT / "python/experiment_io.py").read_text(encoding="utf-8").rstrip()}
+    module = (ROOT / "python/experiment_io.py").read_text(encoding="utf-8")
+    # Notebooks import dependencies in their first cell.
+    sources = {"experiment-io": module.split("\n\n", 1)[1].strip()}
     changed = []
     for path in sorted((ROOT / "notebooks").glob("0?_*.ipynb")):
         book = json.loads(path.read_bytes())

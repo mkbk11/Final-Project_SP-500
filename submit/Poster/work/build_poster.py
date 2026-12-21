@@ -5,7 +5,7 @@ The source snapshot and exact input hashes are recorded beside the deliverables.
 """
 from pathlib import Path
 from io import BytesIO
-import base64, copy, hashlib, json, os, re, shutil, sys
+import base64, copy, hashlib, json, os, re, shutil
 import xml.etree.ElementTree as ET
 import numpy as np
 import pandas as pd
@@ -14,7 +14,6 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 from matplotlib import font_manager
-from PIL import Image
 import qrcode
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont

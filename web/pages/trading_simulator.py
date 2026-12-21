@@ -6,7 +6,7 @@ from utils.zh import st
 
 from utils import data_loader as dl
 from utils.backtesting import backtest, select_window
-from utils.visualization import BLUE, NAVY, PALETTE, RED, TEAL, chart, data_table, download, fmt, header, insight, kpis, section, style
+from utils.visualization import NAVY, PALETTE, RED, TEAL, chart, data_table, download, fmt, header, insight, kpis, section, style
 
 
 @st.cache_data(show_spinner=False)

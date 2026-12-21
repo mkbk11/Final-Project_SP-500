@@ -7,7 +7,7 @@ from utils.zh import st
 
 from utils import data_loader as dl
 from utils.metrics import classification_metrics
-from utils.visualization import NAVY, PALETTE, RED, SPLIT_COLORS, STATE_COLORS, bar, chart, data_table, download, fmt, header, heatmap, insight, kpis, section, style
+from utils.visualization import NAVY, PALETTE, SPLIT_COLORS, STATE_COLORS, bar, chart, data_table, fmt, header, heatmap, insight, kpis, section, style
 
 
 def leakage():

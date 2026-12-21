@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 from utils.zh import st, zh
 
 from utils import data_loader as dl
-from utils.visualization import NAVY, PALETTE, bar, chart, data_table, download, header, heatmap, insight, kpis, section, style
+from utils.visualization import NAVY, PALETTE, bar, chart, data_table, header, heatmap, insight, kpis, section, style
 
 STAGES = ["01 · Data Preprocessing", "02 · Feature Engineering", "03 · Exploratory Data Analysis",
           "04 · Classification", "05 · Regression", "06 · Model Comparison",

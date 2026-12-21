@@ -2,7 +2,7 @@
 
 **1996–2026 · 7,547 个交易日 · 9 份 Notebook · 9 项补充检验**
 
-[在线演示](https://sp500-research-lab.streamlit.app/)　[研究笔记](notebooks/)　[报告与演示文稿](submit/)　[实验对照表](experiments/ablation/summary.csv)　[版本说明](CHANGELOG.md)　[引用](CITATION.cff)
+[在线演示](https://sp500-research-lab.streamlit.app/)　[研究笔记](notebooks/)　[报告与演示文稿](submit/)　[实验对照表](experiments/ablation/summary.csv)　[版本说明](CHANGELOG.md)
 
 在交易日收盘时，已知的价格和跨市场信息能在多大程度上预测下一个开盘到再下一个开盘的收益？本项目从标普 500 日线出发，把预测、时间顺序验证和交易回测放在同一套交易日期上检查。
 
@@ -41,7 +41,7 @@ flowchart TD
 
 ## 复现
 
-**只查看结果**　打开[网页](https://sp500-research-lab.streamlit.app/)或按[本地启动说明](web/快速开始.md)运行。网页使用固定数据，训练和网页采用独立环境。
+**只查看结果**　打开[网页](https://sp500-research-lab.streamlit.app/)或按[本地启动说明](web/README.md)运行。网页使用固定数据，训练和网页采用独立环境。
 
 **按章学习**　在仓库根目录用 Python 3.12 创建环境。使用 VS Code 或已有 Jupyter 客户端选择该内核，按下表顺序逐份运行。Notebook 包含训练和校验代码，无需先执行其他 Python 脚本。
 
@@ -76,9 +76,9 @@ python python/verify_experiments.py --compare
 
 ## 数据与文件
 
-- [data](data/) 保存 [Yahoo Finance 标普 500 日线](https://finance.yahoo.com/quote/%5EGSPC/history/)、VIX、美债收益率、美元指数和 WTI 数据。样本从 1996-11-13 至 2026-11-12。备选序列单独放在 [alternatives](data/market/alternatives/)。
+- [data](data/) 保存 [Yahoo Finance 标普 500 日线](https://finance.yahoo.com/quote/%5EGSPC/history/)、VIX、美债收益率、美元指数和 WTI 数据。样本从 1996-11-13 至 2026-11-12。
 - [output](output/) 保存网页采用的表格和图形。[web](web/) 包含 Streamlit 入口、数据清单及测试。
-- [python](python/) 提供实验文件验证、单元同步和完整性测试。[docs](docs/) 包含[预处理讲解](docs/preprocessing.md)和[复现说明](docs/results.md)。
+- [python](python/) 提供实验文件验证、单元同步和完整性测试。[复现说明](docs/results.md)介绍实验批次和结果核对方法。
 - [submit](submit/) 包含课程报告、演示文稿和 [A0 海报](submit/Poster/)。
 
 ## 项目成员
@@ -93,9 +93,3 @@ python python/verify_experiments.py --compare
 | Li Yanyi | 参与数据预处理、预测模型相关工作，负责市场状态分析及相关结果整理。 |
 
 注：本表记录项目实施过程中的实际职责；课堂演讲分工按展示内容另行安排。
-
-## 授权与引用
-
-小组原创代码适用 [MIT License](LICENSE)。数据、校徽、报告、演示文稿和海报等材料的权利范围见 [NOTICE](NOTICE.md)。引用项目请使用 [CITATION.cff](CITATION.cff)，并注明所用版本和实验批次。
-
-> Wang, H., Dong, Z., Wang, K., Fang, Y., Rong, J., & Li, Y. (2026). *S&P 500 Research Lab* (Version 1.0.0) [Computer software]. GitHub. https://github.com/mkbk11/Final-Project_SP-500

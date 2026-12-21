@@ -1,7 +1,4 @@
 {
-  "data/market/alternatives/dxy_extended_candidate.json": "9905b881766eafb7c59a7d6952bee2153ced6ab38ff43da3901560f5fdf54ce5",
-  "data/market/alternatives/wti_extended_candidate.json": "34ef0e00ed2c51ec9288b351104fd7546f939465548279115dee6e6c3054d4f7",
-  "data/market/alternatives/wti_spot_fred.csv": "231a1419815fa09f9a18798f79f4e328da16af330a98699b2edcfc33a5586fd0",
   "experiments/ablation/summary.csv": "8e31ea1d9b985cc48b3ebe3b6f46a721e6ecdb21f0bea21a15f0e0f43a4e3b95",
   "experiments/ablation/冻结复核/russell2000.json": "f45fdf997bf1d7c81b333ea7a62d3af798fc769ceff1e5152d3532d5b3691112",
   "experiments/ablation/冻结复核/sp500_extension.json": "b7af60289162c0cbb682b52461a90f9e35e4b1281b1b002db662b2f1cd257014",
@@ -21,6 +18,5 @@
   "experiments/ablation/大模型辅助实验/大模型对比结果.md": "1cdbd39f158976e2752a5258df66f92419e4b7dad025e9efa2ac3bfad6e5282d",
   "experiments/ablation/模型稳定性检验.md": "b4b7c4335fd376cd4b264b761b3147e36d218343efccd06e274e2645a03910ab",
   "experiments/ablation/消融结果.md": "fec82f981cacb39c368d508f2558d74952fd03dc39eb84817816f6c6119e7e0d",
-  "experiments/ablation/滚动窗口特征复跑.md": "9763d5ed8f0c71105a71b845721e2dbd22f45f6a532b6868461edac498df5913",
-  "output/final_comparison/20261123_221511_421092/final_comparison.md": "5b677a7cbf3e42c9c9c3097057e53f8a5a7bc7193954f7092528323a6f6d5fb6"
+  "experiments/ablation/滚动窗口特征复跑.md": "9763d5ed8f0c71105a71b845721e2dbd22f45f6a532b6868461edac498df5913"
 }
