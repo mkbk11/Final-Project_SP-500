@@ -49,6 +49,9 @@ def test_three_pages_and_research_chapters():
     for chapter in chapters:
         at.selectbox(key="research_chapter").set_value(chapter).run()
         assert_clean(at)
+        if chapter.startswith("06"):
+            assert any("补充实验" in item.label for item in at.expander)
+            assert any("本地语言模型" in item.value for item in at.markdown)
         if chapter.startswith("02"):
             next(x for x in at.radio if x.label == zh("Feature family")).set_value("Cross-market").run()
             assert_clean(at)

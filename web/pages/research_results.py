@@ -139,7 +139,7 @@ def classification():
     insight("Research question", "Do five additional cross-market features improve classification on the same historical test samples?")
     f = dl.table("classification_comparison")
     f["Model"] = ["XGBoost A · 6 features", "XGBoost B · 11 features"]
-    kpis([("Test samples", "449", "2025-01-29 → 2026-11-10 signals"), ("Best observed AUC", f"{f.roc_auc.max():.4f}", "Arm B"),
+    kpis([("Test samples", str(int(f.n_test.iloc[0])), "2025-01-29 → 2026-11-10 signals"), ("Best observed AUC", f"{f.roc_auc.max():.4f}", "Arm B"),
           ("Positive class", f"{f.positive_rate.iloc[0]:.2%}", "Return > +0.20%"), ("Majority reference", f"{1-f.positive_rate.iloc[0]:.2%}", "Always predict class 0")])
     st.markdown("**Method.** Shared dates and XGBoost settings: depth 1, min_child_weight 20, learning rate 0.03. Validation AUC selects rounds; validation balanced accuracy selects each decision threshold. Test data are used for reporting.")
     metric = st.selectbox("Classification metric", ["roc_auc", "ap", "balanced_accuracy", "accuracy", "f1"])
@@ -152,9 +152,10 @@ def classification():
 def regression():
     insight("Research question", "Can historical price features improve next-open return prediction relative to simple constant forecasts?")
     f = dl.table("mlp_comparison")
-    kpis([("Test samples", "752", "2023-11-10 → 2026-11-10 signals"), ("MLP RMSE", "91.4316", "bps · lower is better"),
-          ("MLP R²", "0.0313", "Test-mean reference"), ("Median baseline MAE", "62.0530", "bps · lower than all three models")])
-    st.markdown("**Method.** XGBoost and Ridge share six price features and dates. XGBoost rounds are selected by validation MAE; Ridge's penalty and the supplemental MLP configuration are selected on validation data. Scalers are fitted on training data only. MLP is a regression model supplied by the supplementary Python implementation.")
+    metrics = f.set_index("model")
+    kpis([("Test samples", str(int(metrics.loc["MLP", "n"])), "2023-11-10 → 2026-11-10 signals"), ("MLP RMSE", f"{metrics.loc['MLP', 'rmse_bp']:.4f}", "bps · lower is better"),
+          ("MLP R²", f"{metrics.loc['MLP', 'r2']:.4f}", "Test-mean reference"), ("Median baseline MAE", f"{metrics.loc['constant_median', 'mae_bp']:.4f}", "bps · lower than all three models")])
+    st.markdown("**Method.** XGBoost and Ridge share six price features and dates. XGBoost rounds are selected by validation MAE; Ridge's penalty and the supplemental MLP configuration are selected on validation data. Scalers are fitted on training data only. Notebook 05 trains and reloads the MLP.")
     metric = st.selectbox("Regression metric", ["rmse_bp", "mae_bp", "r2", "direction_accuracy"])
     chart(bar(f, "model", metric), "regression_result")
     data_table(f)
@@ -211,8 +212,11 @@ def validation():
 def trading():
     insight("Research question", "How do forecast scores translate into long/cash decisions after transaction costs?")
     f = dl.table("trading_metrics")
-    kpis([("Buy & Hold", "71.18%", "752 sessions · net of 5 bps per side"), ("DDQN vote", "93.00%", "Same 752-session test interval"),
-          ("DDQN drawdown", "11.07%", "Settlement-open observations"), ("DDQN executions", "82", "Single-side trades")])
+    strategies = f.set_index("strategy")
+    vote = strategies.loc["DDQN vote"]
+    hold = strategies.loc["Buy hold"]
+    kpis([("Buy & Hold", f"{hold.total_return:.2%}", "752 sessions · net of 5 bps per side"), ("DDQN vote", f"{vote.total_return:.2%}", "Same 752-session test interval"),
+          ("DDQN drawdown", f"{vote.max_drawdown:.2%}", "Settlement-open observations"), ("DDQN executions", str(int(vote.trades)), "Single-side trades")])
     st.markdown("**Method.** Classification trades at the validation-selected probability threshold. The standard regression strategies trade above a predicted +20 bps; separately saved variants use validation-selected return thresholds. DDQN combines three frozen seeds after validation selection. It uses 5,841 training samples from 1997-08-28 because of the 200-session moving-average window; validation/test remain 751/752.")
     cohort = st.radio("Result cohort", ["752-session regression / DDQN", "449-session classification"], horizontal=True)
     q = f.loc[f.n == (752 if cohort.startswith("752") else 449)]
@@ -232,7 +236,8 @@ def regimes():
     q = dl.table("prediction_by_state")
     q = q.loc[(q.period == "common_dates_posthoc") & (q.task == "classification")].copy()
     q["roc_auc"] = pd.to_numeric(q.roc_auc, errors="coerce")
-    kpis([("Shared test samples", "449", "Post-hoc intersection"), ("Bull", "361", "Most common state"), ("Sideways", "80", "Smaller evaluation subset"), ("Bear", "8", "Metrics suppressed below 20")])
+    counts = q.groupby("state").n.first()
+    kpis([("Shared test samples", str(int(counts.sum())), "Post-hoc intersection"), ("Bull", str(int(counts["Bull"])), "Most common state"), ("Sideways", str(int(counts["Sideways"])), "Smaller evaluation subset"), ("Bear", str(int(counts["Bear"])), "Metrics suppressed below 20")])
     chart(bar(q.dropna(subset=["roc_auc"]), "state", "roc_auc", color="model"), "research_regimes")
     data_table(q[["model", "state", "n", "roc_auc", "ap", "balanced_accuracy", "note"]])
     left, right = st.columns(2)
@@ -249,6 +254,23 @@ header("03 / Research Results", "From market data to evidence.", "Nine connected
 selected = st.selectbox("Research chapter", STAGES, key="research_chapter")
 renderers = [preprocessing, engineering, eda, classification, regression, comparison, validation, trading, regimes]
 renderers[STAGES.index(selected)]()
+if selected[:2] in {"04", "05", "06", "07"}:
+    with st.expander("补充实验与跨期验证"):
+        source_dir = dl.ROOT / "experiments/ablation"
+        summary = source_dir / "summary.csv"
+        checks = json.loads((source_dir.parent / "manifest.json").read_text(encoding="utf-8"))
+        if dl.source_digest(summary) != checks["experiments/ablation/summary.csv"]:
+            st.error("补充实验表与发布版本不一致，请检查实验文件。")
+        else:
+            records = pd.read_csv(summary, dtype=str)
+            if selected[:2] != "06":
+                records = records.loc[records["阶段"] == selected[:2]]
+            st.caption("每行单独比较。AUC 越高越好，MAE 越低越好。各行样本和时间范围不同。")
+            st.dataframe(records.drop(columns=["阶段", "来源"]), hide_index=True, width="stretch")
+            for _, row in records.iterrows():
+                url = f"{dl.REPOSITORY}/blob/main/experiments/ablation/{row['来源']}"
+                st.markdown(f"[{row['补充实验']}]({url}) · {row['样本范围']}")
+
 with st.expander("Research map & reproducibility notes"):
     st.markdown(" → ".join(zh(x).split(" · ")[1] for x in STAGES))
     st.markdown("The website reads frozen saved experiments. Deterministic charts, labels, and split assignments may be reconstructed from the original market data; models are never retrained. Exact source paths and SHA256 fingerprints are recorded in web/data/manifest.json.")
