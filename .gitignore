@@ -3,6 +3,7 @@ __pycache__/
 .ipynb_checkpoints/
 .pytest_cache/
 .venv/
+.venv-web/
 venv/
 .env
 .env.*
@@ -129,3 +130,21 @@ venv*/
 /report_drafts/*_verification.json
 /report_drafts/SP500_Report_Draft_CN_EN.docx
 /report_drafts/SP500_Report_Outline_CN_EN.docx
+
+# Local Streamlit settings and exploratory caches
+secrets.toml
+*.pid
+*.pkl
+/experiments/ablation/大模型辅助实验/inputs.json
+/experiments/ablation/大模型辅助实验/llm_outputs.jsonl
+
+# Rebuildable poster exports and WPS backup files
+.wpp_backup/
+/submit/Poster/sources/
+/submit/Poster/assets/figures/
+/submit/Poster/work/*.json
+/submit/Poster/work/*.png
+/submit/Poster/work/*.txt
+/submit/Poster/VALIDATION.json
+/submit/Poster/SP500_Poster_A0_Classic_Refined.*
+/submit/Poster/SP500_Poster_Preview.png

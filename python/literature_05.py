@@ -1,5 +1,5 @@
 """Standalone source from 05_regression_training.ipynb.
-Notebook SHA256: 8ef753bbd921705002ca245d8e1b6e824a54baa373b4afe2d04da0c4eb174a15
+Notebook SHA256: bbfc298039a01673761110dd6935d18af06e6b1b95830da96e72ac10114764a0
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -8,7 +8,7 @@ from pathlib import Path as _Sp500Path
 _sp500_os.environ.setdefault('MPLBACKEND', 'Agg')
 _sp500_os.chdir(_Sp500Path(__file__).resolve().parents[1])
 
-# %% notebook cell 34
+# %% notebook cell 32
 SECTION='05_regression'
 import json, hashlib
 from pathlib import Path
@@ -17,7 +17,10 @@ import numpy as np
 import pandas as pd
 from IPython.display import display
 ROOT = Path.cwd().resolve()
-assert (ROOT/'01_data_preprocessing.ipynb').is_file()
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 LIT_OUT = ROOT/'output/literature'/SECTION/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
 LIT_OUT.mkdir(parents=True)
 mlp=ROOT/json.loads((ROOT/'output/fusion/mlp_latest.json').read_text())['path']

@@ -1,0 +1,76 @@
+{
+  "model": "qwen2.5vl:3b",
+  "model_digest": "fb90415cde1ef08aa669ae74b082d49b158729b6db1ab183c941417d507e71a1",
+  "system": "Analyze only the supplied anonymous numerical history. No dates, asset identity, external information or future observations are available. Summarize the observed pattern. Output exactly three integer scores as a JSON array [trend,volatility,reversal]. Trend: -2 strongly downward, -1 downward, 0 flat, 1 upward, 2 strongly upward. Volatility: 0 very low, 1 low, 2 medium, 3 high, 4 very high. Reversal: 0 very weak through 4 very strong evidence the most recent trend is reversing. Return only the array, without explanations.",
+  "official_release": "2025-01-28",
+  "release_source": "https://github.com/QwenLM/Qwen2.5-VL",
+  "original_features": [
+    "return_1d",
+    "return_5d",
+    "return_20d",
+    "volatility_20d",
+    "intraday_return",
+    "intraday_range"
+  ],
+  "history_features": [
+    "return_1d",
+    "return_5d",
+    "return_20d",
+    "volatility_20d",
+    "intraday_return",
+    "intraday_range",
+    "return_lag_1",
+    "return_lag_2",
+    "return_lag_3",
+    "return_lag_4",
+    "return_lag_5",
+    "return_lag_6",
+    "return_lag_7",
+    "return_lag_8",
+    "return_lag_9",
+    "return_lag_10",
+    "return_lag_11",
+    "return_lag_12",
+    "return_lag_13",
+    "return_lag_14",
+    "return_lag_15",
+    "return_lag_16",
+    "return_lag_17",
+    "return_lag_18",
+    "return_lag_19"
+  ],
+  "llm_features": [
+    "llm_trend",
+    "llm_volatility",
+    "llm_reversal"
+  ],
+  "options": {
+    "temperature": 0,
+    "seed": 42,
+    "num_predict": 32,
+    "num_ctx": 2048
+  },
+  "splits": {
+    "train": {
+      "samples": 1276,
+      "first_signal": "2020-01-02",
+      "last_settlement": "2025-01-31"
+    },
+    "val": {
+      "samples": 228,
+      "first_signal": "2025-02-03",
+      "last_settlement": "2025-12-31"
+    },
+    "test": {
+      "samples": 216,
+      "first_signal": "2026-01-02",
+      "last_settlement": "2026-11-12"
+    }
+  },
+  "selection": "validation AUC and balanced accuracy for classification; validation MAE for regression",
+  "caveats": [
+    "Local quantized checkpoint identity is pinned by digest; original pretraining corpus cannot be audited.",
+    "Historical test observations were already explored in previous experiments.",
+    "LLM scores are retrospective features; validation and test signal dates follow the base model release."
+  ]
+}

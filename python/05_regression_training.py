@@ -1,5 +1,5 @@
 """Standalone source from 05_regression_training.ipynb.
-Notebook SHA256: 8ef753bbd921705002ca245d8e1b6e824a54baa373b4afe2d04da0c4eb174a15
+Notebook SHA256: bbfc298039a01673761110dd6935d18af06e6b1b95830da96e72ac10114764a0
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -48,8 +48,10 @@ from IPython.display import display
 
 # Run from SP500; all notebook helpers are local.
 ROOT = Path.cwd().resolve()
-if not (ROOT / "01_data_preprocessing.ipynb").is_file():
-    raise FileNotFoundError("Run this notebook from the SP500 directory.")
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 
 # %% [markdown] notebook cell 3
 # ### Path Config
@@ -200,7 +202,7 @@ def start_run(name, config, sources):
     ])
     snapshot = path / "code"
     snapshot.mkdir()
-    for source in sorted(ROOT.glob("0[1-7]_*.ipynb")):
+    for source in sorted((ROOT / "notebooks").glob("0[1-7]_*.ipynb")):
         if source.exists():
             shutil.copy2(source, snapshot / source.name)
     logger.info("Started %s; output directory %s", name, display_path(path))
@@ -347,6 +349,7 @@ def evaluate_saved(run, period, artifact, test):
 # Reuse regression tree settings; select XGBoost rounds by MAE and ridge alpha by RMSE.
 # Keep the original search range.
 XGB_PARAMS = {
+    "nthread": 4,                # Match the saved experiment configuration
     "tree_method": "hist",       # histogram algorithm -> speed up training
     "max_depth": 3,              # limit the depth of the decision tree -> reduce the risk of overfitting
     "eta": 0.03,                 # lr -> control the model update range in each round
@@ -354,7 +357,7 @@ XGB_PARAMS = {
     "subsample": 0.8,            # randomly use the training samples in each round
     "colsample_bytree": 0.9,     # randomly use the features in each tree - force the model not to rely on certain strong features
     "lambda": 5.0,               # L2 regularization -> limit model complexity
-    "seed": 42, 
+    "seed": 42,
 }
 MAX_ROUNDS = 400                 # max epoch
 EARLY_STOPPING = 30              # stop after 30 validation rounds without improvement
@@ -365,11 +368,17 @@ SCENARIO = "regression_comparison"
 ARM_LABELS = {'baseline': 'Baseline · 6 features + XGBoost', 'final': 'Final · 6 features + Ridge'}
 FEATURE_SETS = {"baseline": ORIGINAL, "final": ORIGINAL}
 CONFIG = {
-    "task": "regression", "evaluation": "single_chronological_holdout",
-    "split_ratios": [0.8, 0.1, 0.1], "horizon_trading_days": 1,
-    "positive_threshold": 0.002, "label": "open[t+2] / open[t+1] - 1",
-    "last_data_date": "2026-11-12", "seed": 42,
-    "tree_params": XGB_PARAMS, "max_rounds": MAX_ROUNDS, "early_stopping": EARLY_STOPPING,
+    "task": "regression",
+    "evaluation": "single_chronological_holdout",
+    "split_ratios": [0.8, 0.1, 0.1],
+    "horizon_trading_days": 1,          # 1 trading day
+    "positive_threshold": 0.002,        # 0.2% -> threshold
+    "label": "open[t+2] / open[t+1] - 1",       # the next day to the opening of the next trading day
+    "last_data_date": "2026-11-12",         # data deadline
+    "seed": 42,
+    "tree_params": XGB_PARAMS,
+    "max_rounds": MAX_ROUNDS,
+    "early_stopping": EARLY_STOPPING,
 }
 CONFIG["ridge_alpha_candidates"] = ALPHAS  # Compare regularization strengths on validation only
 RUN = start_run(SCENARIO, CONFIG, [RAW_FILE, CLEAN_FILE, FEATURE_DIR / "regression_samples.csv", FEATURE_DIR / "feature_build.json"])
@@ -382,9 +391,9 @@ for arm in ARM_LABELS:
     arm_runs[arm] = Run(folder, arm_config, RUN.logger)
 
 # %% [markdown] notebook cell 17
-# ## 2. 特征与标签
+# ## 2. Features and labels
 #
-# 两组共用 6 项历史价格特征；目标为 `open[t+2]/open[t+1]-1`。
+# A has **6 price features**, and B has **11 features**, includes 5 cross-market features; the label is **`open[t+2]/open[t+1]-1 > 0.002`**.
 
 # %% notebook cell 18
 samples = load_prepared_samples("regression")  # Verify upstream file hashes before training
@@ -392,11 +401,11 @@ save_csv(RUN.path / "features_and_targets.csv", samples)
 show_table(samples[ORIGINAL + ["target_return", "target_class"]].tail(3))
 
 # %% [markdown] notebook cell 19
-# ## 3. 单次按时间划分
-# 按时间顺序将数据划分为训练集 : 验证集 : 测试集 -- 80% : 10% : 10%。两种方案使用相同的数据划分。
+# ## 3. Single time divided by time
+#
+# Divide the data into training set : validation set : test set in chronological order -- **8 : 1 : 1**. Both scenarios use the same data partitioning.
 
 # %% notebook cell 20
-# Pass original ratios to the chronological splitter.
 splits, split_summary = chronological_split(samples, CONFIG["split_ratios"])  # Remove boundary-crossing labels
 save_csv(RUN.path / "split_summary.csv", split_summary, index=False)
 show_table(split_summary)
@@ -404,8 +413,9 @@ RUN.logger.info("Chronological split: train %s / validation %s / test %s",
                 *(len(splits[k]) for k in ("train", "val", "test")))
 
 # %% [markdown] notebook cell 21
-# ## 4. 定义 XGBoost 训练与调参函数
-# 保留历史基线的平方误差训练、验证 MAE 选轮次设置。函数只接收训练和验证数据。
+# ## 4. Define XGBoost training and parameter tuning functions
+#
+# Both schemes A/B share the **XGBoost** function, only the characteristics are different. Verify the AUC to select the best round, and verify the balanced accuracy to select the classification threshold. The function only receives training and validation data.
 
 # %% notebook cell 22
 def train_xgboost(run, stage, train, val, columns):
@@ -451,8 +461,9 @@ def train_xgboost(run, stage, train, val, columns):
                          columns, selected, history)
 
 # %% [markdown] notebook cell 23
-# ## 5. 定义岭回归调参函数
-# 标准化只拟合训练集；在同一验证集上比较 5 个 alpha，按 RMSE 选择最佳者。
+# ## 5. Define the ridge regression parameter function
+#
+# Standardization only fits the training set; compare 5 alphas on the same verification set, and select the best one according to RMSE.
 
 # %% notebook cell 24
 def train_ridge(run, stage, train, val, columns):
@@ -493,9 +504,7 @@ def train_ridge(run, stage, train, val, columns):
     return save_training(run, stage, folder, model, {"train": train, "val": val}, columns, selected)
 
 # %% [markdown] notebook cell 25
-# ## 训练
-#
-# 两组分别训练、选参并保存日志。
+# ## Train
 
 # %% notebook cell 26
 TRAINERS = {"baseline": train_xgboost, "final": train_ridge}
@@ -506,8 +515,7 @@ for arm in ARM_LABELS:
         arm_runs[arm], "holdout", splits["train"], splits["val"], FEATURE_SETS[arm])
 
 # %% [markdown] notebook cell 27
-# ## 测试
-# 读取已保存模型，在同一个测试集上分别评价。测试数据不参与轮次、分类阈值或 alpha 的选择。
+# ## Test
 
 # %% notebook cell 28
 rows = []
@@ -523,21 +531,14 @@ save_csv(RUN.path / "comparison_summary.csv", comparison, index=False)
 save_json(RUN.path / "status.json", {"status": "completed", "evaluation": "single_chronological_holdout"})
 
 # %% [markdown] notebook cell 29
-# ## 同一测试集的结果对比
-# 误差单位为基点，越低越好。MAE 对训练中位数，RMSE 对训练均值；ΔRMSE 为模型减常数。这里只报告这一次测试的指标。
+# ## Comparative Experiment
 
 # %% notebook cell 30
 show_table(comparison[["scenario", "n_test", "mae_bp", "rmse_bp", "constant_rmse_bp", "delta_rmse_bp"]])
 print("Output directory:", display_path(RUN.path))
 
 # %% [markdown] notebook cell 31
-# 每个方案的 `train_时间戳/` 保存模型、选参记录和训练/验证预测；`test_时间戳/` 保存测试日志与预测。辅助读取、保存逻辑位于 `experiment_utils.py`。
-
-# %% [markdown] notebook cell 32
-# 适配使用本地目标和时序验证 MSE；0.002 交易阈值不参与拟合。
-
-# %% [markdown] notebook cell 33
-# ## 文献对照
+# ## Literature comparison
 #
-# [Chun、Kang 和 Kim (2024)](https://doi.org/10.1186/s40854-024-00648-w) 使用不同样本、目标和特征，仅作设置参考。
+# [Chun, Kang, and Kim (2024)](https://doi.org/10.1186/s40854-024-00648-w) uses different samples, targets and features, for setting reference only.
 

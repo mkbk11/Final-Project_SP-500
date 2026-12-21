@@ -1,4 +1,4 @@
-## 01_data_preprocessing.ipynb
+# [01 数据预处理](../notebooks/01_data_preprocessing.ipynb)
 
 ```python
 # Extract timestamps and daily market trends, align them into a table by position
@@ -25,7 +25,7 @@ assert result["meta"]["symbol"] == "^GSPC"      # verify data
 display(df.head())
 ```
 检查数据是否属于标普500指数。如果不匹配，则抛出 AssertionError，停止执行。
-打印，默认为head(5)
+head() 默认显示前 5 行。
 
 
 ```python
@@ -45,24 +45,3 @@ display(stats)
 - `stats["variance"]`：在统计表中新增方差这一列。
 - `display(stats)`：展示最终的统计表格。
 注意： `describe()` 默认只计算25%、50%、75%分位数，且不包含方差，因此这里额外指定了5%、95%分位数，并单独计算方差。
-
-
-
-
-
-```python
-
-```
-
-
-
-```python
-
-```
-
-
-
-
-```python
-
-```

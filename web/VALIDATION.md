@@ -1,4 +1,6 @@
-# Delivery verification
+# Historical delivery verification
+
+These notes describe the original standalone packages and the November 2026 checkout. For the current layout and launch commands, see [the README](../README.md).
 
 ## Windows snapshot sync (2026-11-29)
 

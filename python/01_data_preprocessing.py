@@ -1,5 +1,5 @@
 """Standalone source from 01_data_preprocessing.ipynb.
-Notebook SHA256: 17b168554ca6455adebf694cfc03513844791d459e022b5fd5f35dc20ece8675
+Notebook SHA256: 3240c7dfb70a2a77d398a2a43ae079d4e1cabfdfcbb0850284a9108cc4ce76e6
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -29,8 +29,10 @@ import numpy as np
 from IPython.display import display
 
 ROOT = Path.cwd().resolve()
-if not (ROOT / "01_data_preprocessing.ipynb").is_file():
-    raise FileNotFoundError("open it in the *SP500* directory")
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 
 # %% [markdown] notebook cell 3
 # ### Path Config
@@ -60,7 +62,7 @@ def show_figure(fig, path):
 # Read historical OHLC and volume from [Yahoo Finance](https://finance.yahoo.com/quote/%5EGSPC/history/).
 
 # %% notebook cell 8
-FIGURE_DIR = ROOT / "output" / "preprocessing"
+FIGURE_DIR = ROOT / "output" / "reruns" / "preprocessing"
 FIGURE_DIR.mkdir(parents=True, exist_ok=True)
 
 

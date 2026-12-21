@@ -76,6 +76,8 @@ def main():
     if not (ROOT / "data/raw/sp500_daily_1996-11-13_to_2026-11-12_raw.json").is_file():
         parser.error("Missing raw S&P 500 JSON under data/raw/")
     environment = dict(os.environ, MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
+    # Match the thread count recorded for the original XGBoost runs.
+    environment["OMP_NUM_THREADS"] = "4"
     for label, script in steps:
         print(f"\n=== {label} ===", flush=True)
         try:

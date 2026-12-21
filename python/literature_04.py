@@ -1,5 +1,5 @@
 """Standalone source from 04_classification_training.ipynb.
-Notebook SHA256: 12bb9f9751de6cd5aa4f613c9c5db7ae118a3515c90d9399b54385d27c44214d
+Notebook SHA256: 3b906b5d1d5c105486ae832407a13fb864e7a34f30258539bdaa083f5c6cf83d
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -17,7 +17,10 @@ import numpy as np
 import pandas as pd
 from IPython.display import display
 ROOT = Path.cwd().resolve()
-assert (ROOT/'01_data_preprocessing.ipynb').is_file()
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 LIT_OUT = ROOT/'output/literature'/SECTION/datetime.now().strftime('%Y%m%d_%H%M%S_%f')
 LIT_OUT.mkdir(parents=True)
 runs=sorted(p for p in (ROOT/'output/classification_comparison').iterdir() if (p/'status.json').exists() and json.loads((p/'status.json').read_text())['status']=='completed')

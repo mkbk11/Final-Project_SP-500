@@ -1,5 +1,5 @@
 """Standalone source from 08_trading_evaluation.ipynb.
-Notebook SHA256: 8045d8d3cf708634ef7b8d43dfb8f60ad0ccd89ae3747ccb8669ba8e6b4c015c
+Notebook SHA256: 09edc8436a8a164b8f8b2281b5ea5b41062e6d3ec18cf5022fcd343b242a6dd7
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -25,7 +25,10 @@ from IPython.display import display
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score, average_precision_score, balanced_accuracy_score, accuracy_score, f1_score, r2_score
 ROOT = Path.cwd().resolve()
-assert (ROOT / '01_data_preprocessing.ipynb').is_file()
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 FEATURES = ['return_1d','return_5d','return_20d','volatility_20d','intraday_return','intraday_range']
 
 def read_frame(path):

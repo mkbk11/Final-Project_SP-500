@@ -13,6 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+NOTEBOOK_DIR = ROOT / "notebooks"
 SCRIPT_DIR = Path(__file__).resolve().parent
 LITERATURE_STAGES = {"04", "05", "08", "09"}
 
@@ -30,7 +31,7 @@ def render(notebook_path):
     if stage in LITERATURE_STAGES and literature_cell is None:
         raise ValueError(f"Literature cell missing from {notebook_path.name}")
 
-    digest = hashlib.sha256(notebook_path.read_bytes()).hexdigest()
+    digest = hashlib.sha256(notebook_path.read_text(encoding="utf-8").encode("utf-8")).hexdigest()
     prefix = (
         f'"""Standalone source from {notebook_path.name}.\n'
         f"Notebook SHA256: {digest}\n"
@@ -69,10 +70,11 @@ def main():
     parser.add_argument("--check", action="store_true", help="Check generated scripts without writing")
     args = parser.parse_args()
     generated = {}
-    for notebook_path in sorted(ROOT.glob("[0-9][0-9]_*.ipynb")):
+    notebooks = sorted(NOTEBOOK_DIR.glob("[0-9][0-9]_*.ipynb"))
+    if [p.name[:2] for p in notebooks] != [f"{i:02d}" for i in range(1, 10)]:
+        parser.error("Expected one notebook per stage 01-09 under notebooks/")
+    for notebook_path in notebooks:
         generated.update(render(notebook_path))
-    if len(list(ROOT.glob("[0-9][0-9]_*.ipynb"))) != 9:
-        parser.error("Expected exactly nine numbered notebooks")
     changed = [p for p, content in generated.items()
                if not p.exists() or p.read_text(encoding="utf-8") != content]
     if args.check:

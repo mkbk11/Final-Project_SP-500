@@ -1,0 +1,148 @@
+{
+  "groups": [
+    {
+      "group": "A 原特征",
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "classification": [
+        0.6038306451612904,
+        0.5462962962962963,
+        0.5487377279102383,
+        0.5148514851485149
+      ],
+      "regression": [
+        58.30026095617568,
+        77.91430833728953,
+        0.006276059143698776
+      ]
+    },
+    {
+      "group": "B 原特征 + 20日历史",
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "return_lag_1",
+        "return_lag_2",
+        "return_lag_3",
+        "return_lag_4",
+        "return_lag_5",
+        "return_lag_6",
+        "return_lag_7",
+        "return_lag_8",
+        "return_lag_9",
+        "return_lag_10",
+        "return_lag_11",
+        "return_lag_12",
+        "return_lag_13",
+        "return_lag_14",
+        "return_lag_15",
+        "return_lag_16",
+        "return_lag_17",
+        "return_lag_18",
+        "return_lag_19"
+      ],
+      "classification": [
+        0.5367724403927069,
+        0.5509259259259259,
+        0.5120967741935484,
+        0.32167832167832167
+      ],
+      "regression": [
+        59.11146935100013,
+        78.63406597837903,
+        -0.012168409982757922
+      ]
+    },
+    {
+      "group": "C B组 + 大模型指标",
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "return_lag_1",
+        "return_lag_2",
+        "return_lag_3",
+        "return_lag_4",
+        "return_lag_5",
+        "return_lag_6",
+        "return_lag_7",
+        "return_lag_8",
+        "return_lag_9",
+        "return_lag_10",
+        "return_lag_11",
+        "return_lag_12",
+        "return_lag_13",
+        "return_lag_14",
+        "return_lag_15",
+        "return_lag_16",
+        "return_lag_17",
+        "return_lag_18",
+        "return_lag_19",
+        "llm_trend",
+        "llm_volatility",
+        "llm_reversal"
+      ],
+      "classification": [
+        0.5357643758765779,
+        0.5138888888888888,
+        0.519109396914446,
+        0.4927536231884058
+      ],
+      "regression": [
+        59.03097661264499,
+        78.66361397354747,
+        -0.012929229508819695
+      ]
+    }
+  ],
+  "xgboost_params": {
+    "tree_method": "hist",
+    "max_depth": 3,
+    "eta": 0.03,
+    "min_child_weight": 5,
+    "subsample": 0.8,
+    "colsample_bytree": 0.9,
+    "lambda": 5.0,
+    "seed": 42,
+    "nthread": 4
+  },
+  "llm_score_counts": {
+    "llm_trend": {
+      "-2.0": 244,
+      "-1.0": 180,
+      "0.0": 80,
+      "1.0": 735,
+      "2.0": 481
+    },
+    "llm_volatility": {
+      "2.0": 243,
+      "3.0": 1416,
+      "4.0": 61
+    },
+    "llm_reversal": {
+      "0.0": 646,
+      "1.0": 145,
+      "2.0": 701,
+      "3.0": 150,
+      "4.0": 78
+    }
+  },
+  "samples": {
+    "train": 1276,
+    "val": 228,
+    "test": 216
+  }
+}

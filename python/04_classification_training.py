@@ -1,5 +1,5 @@
 """Standalone source from 04_classification_training.ipynb.
-Notebook SHA256: 12bb9f9751de6cd5aa4f613c9c5db7ae118a3515c90d9399b54385d27c44214d
+Notebook SHA256: 3b906b5d1d5c105486ae832407a13fb864e7a34f30258539bdaa083f5c6cf83d
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -52,8 +52,10 @@ from IPython.display import display
 
 # Run from SP500; all notebook helpers are local.
 ROOT = Path.cwd().resolve()
-if not (ROOT / "01_data_preprocessing.ipynb").is_file():
-    raise FileNotFoundError("Run this notebook from the SP500 directory.")
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 
 # %% [markdown] notebook cell 3
 # ### Path Config
@@ -219,7 +221,7 @@ def start_run(name, config, sources):
     ])
     snapshot = path / "code"
     snapshot.mkdir()
-    for source in sorted(ROOT.glob("0[1-7]_*.ipynb")):
+    for source in sorted((ROOT / "notebooks").glob("0[1-7]_*.ipynb")):
         if source.exists():
             shutil.copy2(source, snapshot / source.name)
     logger.info("Started %s; output directory %s", name, display_path(path))
@@ -390,6 +392,7 @@ def evaluate_saved(run, period, artifact, test):
 # %% notebook cell 17
 # XGBoost parameters
 XGB_PARAMS = {
+    "nthread": 4,                # Match the saved experiment configuration
     "tree_method": "hist",       # histogram algorithm -> speed up training
     "max_depth": 1,              # limit the depth of the decision tree -> reduce the risk of overfitting
     "eta": 0.03,                 # lr -> control the model update range in each round
@@ -397,7 +400,7 @@ XGB_PARAMS = {
     "subsample": 0.8,            # randomly use the training samples in each round
     "colsample_bytree": 0.9,     # randomly use the features in each tree - force the model not to rely on certain strong features
     "lambda": 5.0,               # L2 regularization -> limit model complexity
-    "seed": 42, 
+    "seed": 42,
 }
 MAX_ROUNDS = 400                 # max epoch
 EARLY_STOPPING = 30              # stop after 30 validation rounds without improvement
@@ -408,16 +411,16 @@ ARM_LABELS = {'baseline': 'Arm A · 6 features + XGBoost', 'final': 'Arm B · 11
 FEATURE_SETS = {"baseline": ORIGINAL, "final": ORIGINAL + MARKET}
 # experiment config
 CONFIG = {
-    "task": "classification", 
+    "task": "classification",
     "evaluation": "single_chronological_holdout",
-    "split_ratios": [0.8, 0.1, 0.1], 
+    "split_ratios": [0.8, 0.1, 0.1],
     "horizon_trading_days": 1,          # 1 trading day
     "positive_threshold": 0.002,        # 0.2% -> threshold
     "label": "open[t+2] / open[t+1] - 1",       # the next day to the opening of the next trading day
     "last_data_date": "2026-11-12",         # data deadline
     "seed": 42,
-    "tree_params": XGB_PARAMS, 
-    "max_rounds": MAX_ROUNDS, 
+    "tree_params": XGB_PARAMS,
+    "max_rounds": MAX_ROUNDS,
     "early_stopping": EARLY_STOPPING,
 }
 RUN = start_run(SCENARIO, CONFIG, [RAW_FILE, CLEAN_FILE, FEATURE_DIR / "classification_samples.csv", FEATURE_DIR / "feature_build.json"] + MARKET_FILES)
@@ -446,6 +449,8 @@ show_table(samples[ORIGINAL + MARKET + ["target_return", "target_class"]].tail(3
 # ## 3. Single time divided by time
 #
 # Divide the data into training set : validation set : test set in chronological order -- **8 : 1 : 1**. Both scenarios use the same data partitioning.
+#
+# > classification started in 2009 due to limitations of external market data for feature engineering
 
 # %% notebook cell 21
 splits, split_summary = chronological_split(samples, CONFIG["split_ratios"])  # Remove labels crossing time boundaries
@@ -514,7 +519,7 @@ def train_xgboost(run, stage, train, val, columns):
 
 # %% notebook cell 25
 # train XGBoost model under different feature combinations
-artifacts = {}  
+artifacts = {}
 # Train each arm independently
 for arm in ARM_LABELS:
     RUN.logger.info("Training arm: %s", ARM_LABELS[arm])

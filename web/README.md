@@ -3,7 +3,7 @@
 The website interface is in Simplified Chinese. Internal dataset keys, saved
 experiment CSV files, and downloaded CSVs retain their original field names.
 
-Financial AI & Quantitative Trading Laboratory — an English, three-page Streamlit
+Financial AI & Quantitative Trading Laboratory — a Chinese-language, three-page Streamlit
 application built around the project's existing research. No database, paid API,
 live trading connection, model training, or network data download is needed.
 
@@ -173,7 +173,7 @@ calculations. `visualization.py` provides common Plotly/KPI components.
 
 Research scripts contain top-level execution and training. The website deliberately
 does not import them, call their runner, fit any model, or overwrite their results.
-It also does not depend on the upstream missing feature_build.json export.
+It does not need the training manifest produced by stage 02.
 Data and pure calculations use Streamlit caches keyed by inputs and file versions.
 
 ## Tests
@@ -205,9 +205,6 @@ Alternatively run on a private Linux host:
 cd web
 python -m streamlit run app.py --server.address 0.0.0.0 --server.port 8501
 ```
-
-The delivery does not publish a website, push a remote branch, create a cloud
-account, or start any research training job.
 
 Official references: [navigation](https://docs.streamlit.io/develop/concepts/multipage-apps/page-and-navigation),
 [caching](https://docs.streamlit.io/develop/api-reference/caching-and-state/st.cache_data),

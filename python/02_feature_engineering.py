@@ -1,5 +1,5 @@
 """Standalone source from 02_feature_engineering.ipynb.
-Notebook SHA256: 48646e68351ebf90c42ec3d7c5ab9f576bd842323adb8331e7ab14d7ce7d39c3
+Notebook SHA256: 6472cf41a5f4c1b7c341a0873f212f3ed728fc8b460890e5475a79a4ddba9e7f
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -28,8 +28,10 @@ from IPython.display import display
 
 # Run from SP500; all notebook helpers are local.
 ROOT = Path.cwd().resolve()
-if not (ROOT / "01_data_preprocessing.ipynb").is_file():
-    raise FileNotFoundError("Run this notebook from the SP500 directory.")
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 
 # %% [markdown] notebook cell 3
 # ### Path and Feature Config
@@ -441,4 +443,12 @@ for task, samples in (("classification", classification_samples), ("regression",
 
 # Hash inputs and outputs to detect stale features without machine-specific paths.
 sources = [RAW_FILE, CLEAN_FILE, *FILES.values(), *MARKET_FILES]
+manifest = {
+    "classification_label_threshold": 0.002,
+    "sources": [{"path": path.relative_to(ROOT).as_posix(), "sha256": file_hash(path)}
+                for path in sources],
+    "outputs": {name: file_hash(OUTPUT_DIR / name)
+                for name in ("classification_samples.csv", "regression_samples.csv")},
+}
+(OUTPUT_DIR / "feature_build.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 

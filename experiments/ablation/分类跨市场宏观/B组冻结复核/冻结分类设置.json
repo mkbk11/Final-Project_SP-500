@@ -1,0 +1,373 @@
+{
+  "frozen_at_utc": "2026-11-20T08:01:23.440787+00:00",
+  "models_sha256": "3b5355e0e0f0d707b08a845e5ce97dd588a048ee5c4b134b28fa91e4dc89891f",
+  "protocol_sha256": "5b7a37022119fb9e807b23fb70994521c380cbd8b069cc7ac0bce854c1b5f24c",
+  "settings": {
+    "2015–2016 A": {
+      "rounds": 4,
+      "threshold": 0.44078123569488525,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "last_validation_settlement": "2014-12-31",
+      "train_n": 1004,
+      "validation_n": 503
+    },
+    "2015–2016 B": {
+      "rounds": 120,
+      "threshold": 0.3824401795864105,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd"
+      ],
+      "last_validation_settlement": "2014-12-31",
+      "train_n": 1004,
+      "validation_n": 503
+    },
+    "2015–2016 D": {
+      "rounds": 109,
+      "threshold": 0.37242698669433594,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd",
+        "cpi_release",
+        "cpi_mom_pct",
+        "payroll_release",
+        "payroll_change_k",
+        "fomc_statement",
+        "fomc_change_bp"
+      ],
+      "last_validation_settlement": "2014-12-31",
+      "train_n": 1004,
+      "validation_n": 503
+    },
+    "2017–2018 A": {
+      "rounds": 31,
+      "threshold": 0.43498340249061584,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "last_validation_settlement": "2016-12-30",
+      "train_n": 1508,
+      "validation_n": 503
+    },
+    "2017–2018 B": {
+      "rounds": 50,
+      "threshold": 0.4551185667514801,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd"
+      ],
+      "last_validation_settlement": "2016-12-30",
+      "train_n": 1508,
+      "validation_n": 503
+    },
+    "2017–2018 D": {
+      "rounds": 36,
+      "threshold": 0.46686282753944397,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd",
+        "cpi_release",
+        "cpi_mom_pct",
+        "payroll_release",
+        "payroll_change_k",
+        "fomc_statement",
+        "fomc_change_bp"
+      ],
+      "last_validation_settlement": "2016-12-30",
+      "train_n": 1508,
+      "validation_n": 503
+    },
+    "2019–2020 A": {
+      "rounds": 27,
+      "threshold": 0.38475263118743896,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "last_validation_settlement": "2018-12-31",
+      "train_n": 2012,
+      "validation_n": 501
+    },
+    "2019–2020 B": {
+      "rounds": 7,
+      "threshold": 0.41137856245040894,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd"
+      ],
+      "last_validation_settlement": "2018-12-31",
+      "train_n": 2012,
+      "validation_n": 501
+    },
+    "2019–2020 D": {
+      "rounds": 10,
+      "threshold": 0.399894654750824,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd",
+        "cpi_release",
+        "cpi_mom_pct",
+        "payroll_release",
+        "payroll_change_k",
+        "fomc_statement",
+        "fomc_change_bp"
+      ],
+      "last_validation_settlement": "2018-12-31",
+      "train_n": 2012,
+      "validation_n": 501
+    },
+    "2021–2022 A": {
+      "rounds": 23,
+      "threshold": 0.44489815831184387,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "last_validation_settlement": "2020-12-31",
+      "train_n": 2514,
+      "validation_n": 504
+    },
+    "2021–2022 B": {
+      "rounds": 86,
+      "threshold": 0.46131595969200134,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd"
+      ],
+      "last_validation_settlement": "2020-12-31",
+      "train_n": 2514,
+      "validation_n": 504
+    },
+    "2021–2022 D": {
+      "rounds": 65,
+      "threshold": 0.38462042808532715,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd",
+        "cpi_release",
+        "cpi_mom_pct",
+        "payroll_release",
+        "payroll_change_k",
+        "fomc_statement",
+        "fomc_change_bp"
+      ],
+      "last_validation_settlement": "2020-12-31",
+      "train_n": 2514,
+      "validation_n": 504
+    },
+    "2023–2024 A": {
+      "rounds": 5,
+      "threshold": 0.4298710227012634,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "last_validation_settlement": "2022-12-30",
+      "train_n": 3019,
+      "validation_n": 502
+    },
+    "2023–2024 B": {
+      "rounds": 41,
+      "threshold": 0.41291916370391846,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd"
+      ],
+      "last_validation_settlement": "2022-12-30",
+      "train_n": 3019,
+      "validation_n": 502
+    },
+    "2023–2024 D": {
+      "rounds": 9,
+      "threshold": 0.4448871910572052,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd",
+        "cpi_release",
+        "cpi_mom_pct",
+        "payroll_release",
+        "payroll_change_k",
+        "fomc_statement",
+        "fomc_change_bp"
+      ],
+      "last_validation_settlement": "2022-12-30",
+      "train_n": 3019,
+      "validation_n": 502
+    },
+    "2025–2026 A": {
+      "rounds": 8,
+      "threshold": 0.43693462014198303,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range"
+      ],
+      "last_validation_settlement": "2024-12-31",
+      "train_n": 3522,
+      "validation_n": 501
+    },
+    "2025–2026 B": {
+      "rounds": 71,
+      "threshold": 0.42506566643714905,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd"
+      ],
+      "last_validation_settlement": "2024-12-31",
+      "train_n": 3522,
+      "validation_n": 501
+    },
+    "2025–2026 D": {
+      "rounds": 35,
+      "threshold": 0.4333299696445465,
+      "features": [
+        "return_1d",
+        "return_5d",
+        "return_20d",
+        "volatility_20d",
+        "intraday_return",
+        "intraday_range",
+        "vix_close",
+        "vix_change",
+        "treasury_2y_change_bp",
+        "dxy_change_pct",
+        "wti_change_usd",
+        "cpi_release",
+        "cpi_mom_pct",
+        "payroll_release",
+        "payroll_change_k",
+        "fomc_statement",
+        "fomc_change_bp"
+      ],
+      "last_validation_settlement": "2024-12-31",
+      "train_n": 3522,
+      "validation_n": 501
+    }
+  }
+}

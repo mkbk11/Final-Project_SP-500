@@ -107,4 +107,6 @@ def test_ddqn_replay_rejects_arbitrary_new_start(monkeypatch):
     at.date_input(key="entry_date").set_value(date(2025, 1, 1))
     next(x for x in at.button if x.label == zh("Run Backtest")).click().run()
     assert not at.exception
-    assert any("full 752-session" in error.value for error in at.error)
+    expected = zh("Saved DDQN replay requires its full 752-session original window. "
+                  "Remove DDQN to compare shorter windows.")
+    assert any(expected in error.value for error in at.error)

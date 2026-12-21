@@ -1,5 +1,5 @@
 """Standalone source from 03_feature_analysis.ipynb.
-Notebook SHA256: 747d026595da45708b576ac70ac4804362689bb6220077cae744829ab1bdb883
+Notebook SHA256: 3cfe39f200c33b40a676d081cdd4cf00acde29bc4b16d09e2d4ec5d94f5c7d1a
 Run from any directory; outputs go to the SP500 project.
 """
 
@@ -26,8 +26,10 @@ from IPython.display import display
 
 # Run from SP500; all notebook helpers are local.
 ROOT = Path.cwd().resolve()
-if not (ROOT / "01_data_preprocessing.ipynb").is_file():
-    raise FileNotFoundError("Run this notebook from the SP500 directory.")
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 
 # %% [markdown] notebook cell 3
 # ### Path and Feature Config
@@ -61,7 +63,7 @@ def show_figure(fig, path):
 
 # %% notebook cell 8
 DATA_DIR = ROOT / "data" / "splits"
-OUTPUT_DIR = ROOT / "output" / "feature_analysis"
+OUTPUT_DIR = ROOT / "output" / "reruns" / "feature_analysis"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 SPLITS = ("train", "val", "test")
 LABELS = {"train": "Train", "val": "Validation", "test": "Test"}
@@ -231,7 +233,7 @@ axes[0].axhline(0, color="gray", linestyle="--")
 axes[1].axhline(50, color="gray", linestyle="--")
 axes[1].set_xlabel("Year")
 show_figure(fig, OUTPUT_DIR / "yearly_statistics.png")
-print("Feature analysis saved under output/feature_analysis.")
+print("Feature analysis saved under output/reruns/feature_analysis.")
 
 # %% [markdown] notebook cell 19
 # ## Supplement: Income distribution and sustainability - Tail Analysis & Autocorrelation Analysis
@@ -253,7 +255,10 @@ from IPython.display import display
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import roc_auc_score, average_precision_score, balanced_accuracy_score, accuracy_score, f1_score, r2_score
 ROOT = Path.cwd().resolve()
-assert (ROOT / '01_data_preprocessing.ipynb').is_file()
+if ROOT.name == "notebooks":
+    ROOT = ROOT.parent
+if not (ROOT / "run_sp500.py").is_file():
+    raise FileNotFoundError("Start in the project root or its notebooks/ directory.")
 FEATURES = ['return_1d','return_5d','return_20d','volatility_20d','intraday_return','intraday_range']
 
 def read_frame(path):
